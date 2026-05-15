@@ -1,222 +1,280 @@
-```react
-import React, { useState, useEffect } from 'react';
-import { 
-  Home, 
-  UserCircle, 
-  CheckSquare, 
-  BookOpen, 
-  Search, 
-  Bell, 
-  Plus, 
-  ChevronRight, 
-  Activity, 
-  AlertCircle,
-  FileText,
-  Clock,
-  Menu,
-  X
-} from 'lucide-react';
 
-// --- UI Components ---
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>보건관리자 개인 홈페이지 (OHM Home)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700;800&display=swap');
+        body { font-family: 'Pretendard', sans-serif; }
+        .sidebar-item.active { @apply bg-blue-50 text-blue-600; }
+        .sidebar-item { @apply flex items-center space-x-3 px-4 py-3 rounded-xl transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 selection:bg-blue-100">
 
-const MobileCard = ({ children, className = "" }) => (
-  <div className={`bg-white rounded-2xl shadow-sm border border-slate-100 p-4 ${className}`}>
-    {children}
-  </div>
-);
-
-const StatBadge = ({ icon: Icon, label, value, colorClass }) => (
-  <div className="flex flex-col items-center justify-center p-3 bg-white rounded-2xl border border-slate-100 shadow-sm">
-    <div className={`p-2 rounded-xl ${colorClass} mb-2`}>
-      <Icon size={20} />
-    </div>
-    <span className="text-[10px] text-slate-500 font-medium uppercase tracking-tight">{label}</span>
-    <span className="text-sm font-bold text-slate-800">{value}</span>
-  </div>
-);
-
-// --- Main App ---
-
-export default function App() {
-  const [activeTab, setActiveTab] = useState('home');
-  const [showAddMenu, setShowAddMenu] = useState(false);
-
-  // Prevention of background scroll when modal is open
-  useEffect(() => {
-    if (showAddMenu) document.body.style.overflow = 'hidden';
-    else document.body.style.overflow = 'unset';
-  }, [showAddMenu]);
-
-  const renderHome = () => (
-    <div className="space-y-6 animate-in fade-in duration-500">
-      {/* Search Bar */}
-      <div className="relative">
-        <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-        <input 
-          type="text" 
-          placeholder="근로자 이름, 부서, 증상 검색"
-          className="w-full bg-white border-none rounded-2xl py-4 pl-12 pr-4 shadow-sm text-sm focus:ring-2 focus:ring-blue-500 outline-none"
-        />
-      </div>
-
-      {/* Quick Stats Grid */}
-      <div className="grid grid-cols-3 gap-3">
-        <StatBadge icon={Activity} label="검진율" value="85%" colorClass="bg-blue-50 text-blue-600" />
-        <StatBadge icon={AlertCircle} label="미조치" value="12명" colorClass="bg-red-50 text-red-600" />
-        <StatBadge icon={Clock} label="상담예약" value="4건" colorClass="bg-green-50 text-green-600" />
-      </div>
-
-      {/* Priority Tasks */}
-      <div>
-        <div className="flex justify-between items-center mb-3 px-1">
-          <h2 className="font-bold text-slate-800">오늘의 우선 업무</h2>
-          <button className="text-xs text-blue-600 font-semibold">전체보기</button>
-        </div>
-        <div className="space-y-3">
-          {[
-            { id: 1, time: '09:00', task: '현장 MSDS 관리실태 점검', tag: '점검', status: 'pending' },
-            { id: 2, time: '11:00', task: '고혈압 유소견자 추적 상담', tag: '상담', status: 'urgent' },
-            { id: 3, time: '14:30', task: '보건 교육 자료 업로드', tag: '교육', status: 'pending' },
-          ].map((item) => (
-            <MobileCard key={item.id} className="flex items-center justify-between py-3">
-              <div className="flex items-center space-x-4">
-                <div className={`w-1 h-10 rounded-full ${item.status === 'urgent' ? 'bg-red-500' : 'bg-blue-500'}`} />
-                <div>
-                  <p className="text-xs text-slate-400 font-medium">{item.time}</p>
-                  <p className="text-sm font-bold text-slate-700">{item.task}</p>
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar (Desktop) -->
+        <aside class="w-64 bg-white border-r border-slate-200 hidden md:flex flex-col">
+            <div class="p-6">
+                <div class="flex items-center space-x-2 text-blue-600">
+                    <i class="fa-solid fa-heart-pulse text-2xl"></i>
+                    <span class="text-xl font-bold tracking-tight">OHM Home</span>
                 </div>
-              </div>
-              <ChevronRight size={16} className="text-slate-300" />
-            </MobileCard>
-          ))}
-        </div>
-      </div>
-
-      {/* Health Tip Banner */}
-      <div className="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl p-5 text-white shadow-lg shadow-blue-200">
-        <div className="flex justify-between items-start">
-          <div>
-            <span className="text-[10px] bg-white/20 px-2 py-1 rounded-md font-bold">건강 캠페인</span>
-            <h3 className="mt-2 font-bold text-lg leading-tight">직무 스트레스<br/>예방 주간입니다</h3>
-            <p className="text-xs text-blue-100 mt-2 italic">"마음이 건강해야 몸도 건강합니다"</p>
-          </div>
-          <div className="bg-white/10 p-3 rounded-full">
-            <BookOpen size={24} />
-          </div>
-        </div>
-      </div>
-      
-      <div className="h-20" /> {/* Bottom spacing */}
-    </div>
-  );
-
-  return (
-    <div className="min-h-screen bg-slate-50 font-sans text-slate-900 selection:bg-blue-100">
-      {/* Top Header */}
-      <header className="sticky top-0 bg-slate-50/80 backdrop-blur-md px-6 py-4 flex items-center justify-between z-20">
-        <div>
-          <h1 className="text-xl font-black text-slate-900 tracking-tight">보건관리 홈</h1>
-          <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Safety & Health First</p>
-        </div>
-        <div className="flex items-center space-x-3">
-          <button className="p-2 bg-white rounded-full shadow-sm relative">
-            <Bell size={20} className="text-slate-600" />
-            <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
-          </button>
-          <div className="w-10 h-10 bg-indigo-100 rounded-2xl flex items-center justify-center border border-indigo-200 overflow-hidden">
-             <UserCircle className="text-indigo-600" size={28} />
-          </div>
-        </div>
-      </header>
-
-      {/* Main Content Area */}
-      <main className="px-6">
-        {activeTab === 'home' && renderHome()}
-        {activeTab !== 'home' && (
-          <div className="flex flex-col items-center justify-center py-20 text-slate-400">
-            <Activity size={48} className="mb-4 opacity-20" />
-            <p className="font-medium text-sm">해당 메뉴는 준비 중입니다.</p>
-          </div>
-        )}
-      </main>
-
-      {/* Bottom Navigation */}
-      <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-100 px-6 pt-3 pb-8 flex justify-between items-center z-30 shadow-[0_-4px_20px_rgba(0,0,0,0.03)]">
-        <button 
-          onClick={() => setActiveTab('home')}
-          className={`flex flex-col items-center space-y-1 transition-all ${activeTab === 'home' ? 'text-blue-600 scale-110' : 'text-slate-400'}`}
-        >
-          <Home size={22} fill={activeTab === 'home' ? 'currentColor' : 'none'} />
-          <span className="text-[10px] font-bold">홈</span>
-        </button>
-        <button 
-          onClick={() => setActiveTab('consult')}
-          className={`flex flex-col items-center space-y-1 transition-all ${activeTab === 'consult' ? 'text-blue-600 scale-110' : 'text-slate-400'}`}
-        >
-          <UserCircle size={22} />
-          <span className="text-[10px] font-bold">상담기록</span>
-        </button>
-        
-        {/* Floating Action Button Replacement */}
-        <button 
-          onClick={() => setShowAddMenu(true)}
-          className="bg-blue-600 p-4 rounded-2xl text-white shadow-lg shadow-blue-200 -mt-12 transition-transform active:scale-90"
-        >
-          <Plus size={24} strokeWidth={3} />
-        </button>
-        
-        <button 
-          onClick={() => setActiveTab('check')}
-          className={`flex flex-col items-center space-y-1 transition-all ${activeTab === 'check' ? 'text-blue-600 scale-110' : 'text-slate-400'}`}
-        >
-          <CheckSquare size={22} />
-          <span className="text-[10px] font-bold">체크리스트</span>
-        </button>
-        <button 
-          onClick={() => setActiveTab('edu')}
-          className={`flex flex-col items-center space-y-1 transition-all ${activeTab === 'edu' ? 'text-blue-600 scale-110' : 'text-slate-400'}`}
-        >
-          <BookOpen size={22} />
-          <span className="text-[10px] font-bold">교육자료</span>
-        </button>
-      </nav>
-
-      {/* Mobile Add Menu (Slide up Modal) */}
-      {showAddMenu && (
-        <div className="fixed inset-0 z-50 flex flex-end flex-col">
-          <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setShowAddMenu(false)} />
-          <div className="relative bg-white rounded-t-[32px] p-8 space-y-6 animate-in slide-in-from-bottom duration-300">
-            <div className="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-2" />
-            <div className="flex justify-between items-center">
-              <h2 className="text-xl font-bold">새 업무/기록 추가</h2>
-              <button onClick={() => setShowAddMenu(false)} className="p-2 bg-slate-50 rounded-full text-slate-400">
-                <X size={20} />
-              </button>
+                <p class="text-[10px] text-slate-400 mt-1 uppercase font-bold tracking-wider">Occupational Health</p>
             </div>
             
-            <div className="grid grid-cols-2 gap-4">
-              <button className="flex flex-col items-center p-6 bg-blue-50 rounded-2xl text-blue-700 space-y-2 border border-blue-100 active:bg-blue-100">
-                <UserCircle size={32} />
-                <span className="text-sm font-bold">상담 일지</span>
-              </button>
-              <button className="flex flex-col items-center p-6 bg-green-50 rounded-2xl text-green-700 space-y-2 border border-green-100 active:bg-green-100">
-                <CheckSquare size={32} />
-                <span className="text-sm font-bold">현장 점검</span>
-              </button>
-              <button className="flex flex-col items-center p-6 bg-purple-50 rounded-2xl text-purple-700 space-y-2 border border-purple-100 active:bg-purple-100">
-                <FileText size={32} />
-                <span className="text-sm font-bold">서류 작성</span>
-              </button>
-              <button className="flex flex-col items-center p-6 bg-orange-50 rounded-2xl text-orange-700 space-y-2 border border-orange-100 active:bg-orange-100">
-                <Bell size={32} />
-                <span className="text-sm font-bold">공지 등록</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
+            <nav class="flex-1 px-4 space-y-1">
+                <a href="#" onclick="switchTab('dashboard')" id="nav-dashboard" class="sidebar-item active">
+                    <i class="fa-solid fa-chart-line w-5 text-center"></i>
+                    <span class="font-medium">대시보드</span>
+                </a>
+                <a href="#" onclick="switchTab('consultation')" id="nav-consultation" class="sidebar-item">
+                    <i class="fa-solid fa-user-doctor w-5 text-center"></i>
+                    <span class="font-medium">건강상담기록</span>
+                </a>
+                <a href="#" onclick="switchTab('checklist')" id="nav-checklist" class="sidebar-item">
+                    <i class="fa-solid fa-list-check w-5 text-center"></i>
+                    <span class="font-medium">법정 체크리스트</span>
+                </a>
+                <a href="#" onclick="switchTab('education')" id="nav-education" class="sidebar-item">
+                    <i class="fa-solid fa-file-medical w-5 text-center"></i>
+                    <span class="font-medium">보건 교육 자료</span>
+                </a>
+                <a href="#" onclick="switchTab('calendar')" id="nav-calendar" class="sidebar-item">
+                    <i class="fa-solid fa-calendar-days w-5 text-center"></i>
+                    <span class="font-medium">연간 보건 계획</span>
+                </a>
+            </nav>
 
-```
+            <div class="p-4 mt-auto border-t border-slate-100">
+                <a href="#" class="sidebar-item">
+                    <i class="fa-solid fa-gear w-5 text-center"></i>
+                    <span class="font-medium">설정</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col overflow-hidden">
+            <!-- Header -->
+            <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6 z-10">
+                <div class="flex items-center space-x-4">
+                    <div class="relative hidden sm:block">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                        <input type="text" placeholder="근로자 검색..." class="pl-10 pr-4 py-2 bg-slate-100 border-none rounded-full text-sm w-64 focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+                    </div>
+                    <button class="md:hidden text-slate-600 p-2"><i class="fa-solid fa-bars"></i></button>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="text-right hidden sm:block mr-4">
+                        <p id="current-date" class="text-[10px] text-slate-400 font-bold uppercase"></p>
+                        <p id="current-time" class="text-sm font-bold text-slate-700"></p>
+                    </div>
+                    <button class="relative p-2 text-slate-500 hover:bg-slate-100 rounded-full">
+                        <i class="fa-solid fa-bell"></i>
+                        <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+                    </button>
+                    <div class="flex items-center space-x-3 pl-4 border-l border-slate-200">
+                        <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-xs shadow-lg shadow-blue-200">보건</div>
+                        <span class="text-sm font-semibold hidden lg:block">김보건 관리자</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Scrollable Content -->
+            <div id="content-area" class="flex-1 overflow-y-auto p-6 md:p-8">
+                <!-- Dashboard Tab (Default) -->
+                <div id="dashboard-tab" class="tab-content max-w-6xl mx-auto space-y-8 animate-fade-in">
+                    <div class="mb-8">
+                        <h1 class="text-2xl font-bold text-slate-800">보건관리 업무 현황</h1>
+                        <p class="text-slate-500 text-sm">오늘 근로자들의 건강 상태를 확인해 보세요.</p>
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs text-slate-500 font-bold uppercase tracking-wider mb-1">건강검진율</p>
+                                <p class="text-2xl font-black text-slate-800">85%</p>
+                            </div>
+                            <div class="p-3 bg-blue-50 text-blue-600 rounded-xl"><i class="fa-solid fa-stethoscope"></i></div>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs text-slate-500 font-bold uppercase tracking-wider mb-1">미조치 유소견자</p>
+                                <p class="text-2xl font-black text-slate-800">12명</p>
+                            </div>
+                            <div class="p-3 bg-red-50 text-red-600 rounded-xl"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs text-slate-500 font-bold uppercase tracking-wider mb-1">금일 상담</p>
+                                <p class="text-2xl font-black text-slate-800">4건</p>
+                            </div>
+                            <div class="p-3 bg-green-50 text-green-600 rounded-xl"><i class="fa-solid fa-comments"></i></div>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs text-slate-500 font-bold uppercase tracking-wider mb-1">교육 이수율</p>
+                                <p class="text-2xl font-black text-slate-800">92%</p>
+                            </div>
+                            <div class="p-3 bg-amber-50 text-amber-600 rounded-xl"><i class="fa-solid fa-chalkboard-user"></i></div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <!-- Tasks -->
+                        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                            <div class="p-5 border-b border-slate-50 flex justify-between items-center">
+                                <h3 class="font-bold text-slate-800 flex items-center"><i class="fa-solid fa-list-check mr-2 text-blue-600"></i>오늘의 업무 일정</h3>
+                                <button class="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow-md shadow-blue-100 hover:bg-blue-700 transition-all"><i class="fa-solid fa-plus mr-1"></i>추가</button>
+                            </div>
+                            <div class="divide-y divide-slate-50">
+                                <div class="p-4 flex items-center hover:bg-slate-50 transition-colors cursor-pointer group">
+                                    <span class="text-xs font-bold text-slate-400 w-16">09:00</span>
+                                    <div class="flex-1 ml-4">
+                                        <p class="text-sm font-bold text-slate-700 group-hover:text-blue-600 transition-colors">MSDS 관리실태 현장 점검</p>
+                                        <span class="inline-block px-2 py-0.5 mt-1 rounded text-[10px] font-bold bg-blue-50 text-blue-600 uppercase">점검</span>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-right text-slate-300 text-xs"></i>
+                                </div>
+                                <div class="p-4 flex items-center hover:bg-slate-50 transition-colors cursor-pointer group">
+                                    <span class="text-xs font-bold text-slate-400 w-16">11:00</span>
+                                    <div class="flex-1 ml-4">
+                                        <p class="text-sm font-bold text-slate-700 group-hover:text-blue-600 transition-colors">특수건강검진 사후관리 상담 (3명)</p>
+                                        <span class="inline-block px-2 py-0.5 mt-1 rounded text-[10px] font-bold bg-green-50 text-green-600 uppercase">상담</span>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-right text-slate-300 text-xs"></i>
+                                </div>
+                                <div class="p-4 flex items-center hover:bg-slate-50 transition-colors cursor-pointer group">
+                                    <span class="text-xs font-bold text-slate-400 w-16">14:00</span>
+                                    <div class="flex-1 ml-4">
+                                        <p class="text-sm font-bold text-slate-700 group-hover:text-blue-600 transition-colors">산업안전보건위원회 회의</p>
+                                        <span class="inline-block px-2 py-0.5 mt-1 rounded text-[10px] font-bold bg-slate-50 text-slate-600 uppercase">회의</span>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-right text-slate-300 text-xs"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Alerts -->
+                        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                            <div class="p-5 border-b border-slate-50">
+                                <h3 class="font-bold text-slate-800 flex items-center"><i class="fa-solid fa-bullhorn mr-2 text-amber-500"></i>공지 사항</h3>
+                            </div>
+                            <div class="p-5 space-y-4">
+                                <div class="bg-amber-50 border border-amber-100 p-4 rounded-xl">
+                                    <p class="text-[10px] font-black text-amber-600 uppercase mb-1">중요 알림</p>
+                                    <p class="text-xs font-bold text-slate-800 mb-1">독감 예방접종 안내 (무료)</p>
+                                    <p class="text-[10px] text-slate-500 leading-relaxed">이번 주 금요일까지 보건실에서 독감 예방접종 사전 예약을 진행합니다.</p>
+                                </div>
+                                <div class="bg-blue-50 border border-blue-100 p-4 rounded-xl">
+                                    <p class="text-[10px] font-black text-blue-600 uppercase mb-1">건강 정보</p>
+                                    <p class="text-xs font-bold text-slate-800 mb-1">거북목 증후군 스트레칭</p>
+                                    <p class="text-[10px] text-slate-500 leading-relaxed">VDT 증후군 예방을 위해 매 시간 5분 스트레칭을 권장합니다.</p>
+                                </div>
+                                <button class="w-full text-center text-xs font-bold text-slate-400 hover:text-blue-600 transition-colors py-2">전체 공지 확인하기</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Generic Content Placeholder -->
+                <div id="generic-tab" class="tab-content hidden max-w-6xl mx-auto py-20 text-center animate-fade-in">
+                    <div class="bg-white p-12 rounded-3xl border border-slate-100 shadow-sm">
+                        <i id="tab-icon" class="fa-solid fa-file-medical text-6xl text-slate-200 mb-6 block"></i>
+                        <h2 id="tab-title" class="text-2xl font-bold text-slate-800 mb-2">건강상담 기록 관리</h2>
+                        <p id="tab-desc" class="text-slate-500 mb-8">상세 페이지 구성을 준비 중입니다.</p>
+                        <button onclick="switchTab('dashboard')" class="px-6 py-2 bg-slate-100 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-200 transition-all tracking-tight">대시보드로 돌아가기</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Mobile Navigation (Bottom) -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-100 px-6 py-3 flex justify-between items-center z-50">
+        <button onclick="switchTab('dashboard')" class="flex flex-col items-center space-y-1 text-blue-600">
+            <i class="fa-solid fa-house text-lg"></i>
+            <span class="text-[9px] font-black uppercase tracking-widest">홈</span>
+        </button>
+        <button onclick="switchTab('consultation')" class="flex flex-col items-center space-y-1 text-slate-400">
+            <i class="fa-solid fa-user-doctor text-lg"></i>
+            <span class="text-[9px] font-black uppercase tracking-widest">상담</span>
+        </button>
+        <button class="bg-blue-600 text-white w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-200 -mt-8 border-4 border-slate-50 active:scale-90 transition-all">
+            <i class="fa-solid fa-plus text-xl"></i>
+        </button>
+        <button onclick="switchTab('checklist')" class="flex flex-col items-center space-y-1 text-slate-400">
+            <i class="fa-solid fa-list-check text-lg"></i>
+            <span class="text-[9px] font-black uppercase tracking-widest">목록</span>
+        </button>
+        <button onclick="switchTab('education')" class="flex flex-col items-center space-y-1 text-slate-400">
+            <i class="fa-solid fa-file-medical text-lg"></i>
+            <span class="text-[9px] font-black uppercase tracking-widest">자료</span>
+        </button>
+    </nav>
+
+    <script>
+        // Tab Management
+        function switchTab(tabId) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            
+            // Update Navigation state
+            document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+            const sideNav = document.getElementById('nav-' + tabId);
+            if (sideNav) sideNav.classList.add('active');
+
+            if (tabId === 'dashboard') {
+                document.getElementById('dashboard-tab').classList.remove('hidden');
+            } else {
+                const genericTab = document.getElementById('generic-tab');
+                const titleMap = {
+                    'consultation': { title: '건강상담 기록부', icon: 'fa-user-doctor', desc: '근로자별 건강상담 내역을 상세히 기록하고 추적 관리합니다.' },
+                    'checklist': { title: '법정 보건 점검표', icon: 'fa-list-check', desc: '산업안전보건법에 따른 필수 체크리스트를 관리합니다.' },
+                    'education': { title: '보건 교육 자료실', icon: 'fa-file-medical', desc: '근로자들에게 배포할 교육 PPT 및 스트레칭 가이드를 관리합니다.' },
+                    'calendar': { title: '연간 보건 스케줄', icon: 'fa-calendar-days', desc: '건강검진, 작업환경측정 등 연간 일정을 관리합니다.' }
+                };
+                
+                const data = titleMap[tabId];
+                document.getElementById('tab-title').innerText = data.title;
+                document.getElementById('tab-desc').innerText = data.desc;
+                document.getElementById('tab-icon').className = `fa-solid ${data.icon} text-6xl text-slate-200 mb-6 block`;
+                genericTab.classList.remove('hidden');
+            }
+        }
+
+        // Clock & Date Update
+        function updateDateTime() {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('ko-KR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            const timeStr = now.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+            
+            document.getElementById('current-date').innerText = dateStr;
+            document.getElementById('current-time').innerText = timeStr;
+        }
+
+        setInterval(updateDateTime, 1000);
+        updateDateTime();
+
+        // Add CSS Animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .animate-fade-in {
+                animation: fadeIn 0.4s ease-out forwards;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
